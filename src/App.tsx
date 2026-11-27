@@ -297,9 +297,9 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Real-time Live Orders listener (`shops/{SHOP_ID}/orders`) — attached only when admin is signed in
+  // Real-time Live Orders listener (`shops/{SHOP_ID}/orders`) — active when Admin/Developer panel is open or signed in
   useEffect(() => {
-    if (!adminUser) {
+    if (!adminOpen && !devPanelOpen && !adminUser) {
       setFirestoreOrders([]);
       setOrdersError(null);
       return;
@@ -317,7 +317,7 @@ export default function App() {
     );
 
     return () => unsubscribe();
-  }, [adminUser]);
+  }, [adminOpen, devPanelOpen, adminUser]);
 
   // Merge Firestore live orders with local fallback records (newest first, deduplicated by docId)
   const allAdminOrders = useMemo(() => {
@@ -1165,18 +1165,18 @@ export default function App() {
         return next;
       });
 
-      if (order.source === 'cloud' && adminUser) {
+      if (order.source === 'cloud') {
         const res = await updateCloudOrderStatus(order.docId, nextStatus);
         if (res.updated) {
           notify(`✅ অর্ডার ${order.orderId} স্ট্যাটাস আপডেট হয়েছে: ${nextStatus}`);
         } else {
-          notify(`⚠️ স্ট্যাটাস ক্লাউডে আপডেট হয়নি — Google লগইন যাচাই করুন`);
+          notify(`⚠️ স্ট্যাটাস ক্লাউডে আপডেট হয়নি — ইন্টারনেট বা অনুমতি যাচাই করুন`);
         }
       } else {
         notify(`✅ অর্ডার ${order.orderId} স্ট্যাটাস আপডেট হয়েছে: ${nextStatus}`);
       }
     },
-    [adminUser, notify]
+    [notify]
   );
 
   const handlePlaceOrder = useCallback(async () => {

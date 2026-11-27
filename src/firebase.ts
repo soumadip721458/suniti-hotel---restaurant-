@@ -3,6 +3,7 @@ import {
   GoogleAuthProvider,
   getAuth,
   onAuthStateChanged,
+  signInAnonymously,
   signInWithPopup,
   signOut,
   type Auth,
@@ -132,6 +133,47 @@ if (activeConfig) {
     ? getFirestore(app, activeConfig.firestoreDatabaseId)
     : getFirestore(app);
   auth = getAuth(app);
+}
+
+let anonymousAuthPromise: Promise<User | null> | null = null;
+
+/**
+ * Ensures an active Firebase Auth session exists before Firestore writes.
+ * Automatically signs in anonymously if no user is signed in yet, and fails
+ * gracefully (returning null) if Anonymous Auth is not enabled on the project.
+ */
+export async function ensureAuthSession(): Promise<User | null> {
+  if (!auth) return null;
+  if (auth.currentUser) return auth.currentUser;
+
+  if (!anonymousAuthPromise) {
+    anonymousAuthPromise = (async () => {
+      try {
+        if (typeof auth.authStateReady === 'function') {
+          await auth.authStateReady();
+        }
+        if (auth.currentUser) {
+          return auth.currentUser;
+        }
+        const credential = await signInAnonymously(auth);
+        return credential.user;
+      } catch (err) {
+        console.warn(
+          'Anonymous auth fallback skipped:',
+          err instanceof Error ? err.message : String(err)
+        );
+        return auth.currentUser ?? null;
+      } finally {
+        anonymousAuthPromise = null;
+      }
+    })();
+  }
+
+  return anonymousAuthPromise;
+}
+
+if (auth) {
+  void ensureAuthSession();
 }
 
 // ===============================================================
@@ -591,6 +633,7 @@ async function executeShopTenantSync(
   }
 
   try {
+    await ensureAuthSession();
     await setDoc(shopRef, mergePayload, { merge: true });
     return { synced: true };
   } catch (error) {
@@ -649,7 +692,9 @@ export function subscribeAdminAuth(
     callback(null);
     return () => {};
   }
-  return onAuthStateChanged(auth, callback);
+  return onAuthStateChanged(auth, (user) => {
+    callback(user && !user.isAnonymous ? user : null);
+  });
 }
 
 export async function signInWithGoogleForAdmin(): Promise<User | null> {
@@ -663,6 +708,7 @@ export async function signInWithGoogleForAdmin(): Promise<User | null> {
 export async function signOutAdmin(): Promise<void> {
   if (!auth) return;
   await signOut(auth);
+  void ensureAuthSession();
 }
 
 // ===============================================================
@@ -782,6 +828,12 @@ export async function saveCloudOrderToFirestore(
   };
 
   try {
+    await Promise.race([
+      ensureAuthSession(),
+      new Promise<null>((resolve) => {
+        window.setTimeout(() => resolve(null), 1200);
+      }),
+    ]);
     const writePromise = setDoc(orderRef, payload);
     const timeoutPromise = new Promise<'timeout'>((resolve) => {
       window.setTimeout(() => resolve('timeout'), 3000);
@@ -817,9 +869,11 @@ export function subscribeToCloudOrders(
   onOrders: (orders: CloudOrder[]) => void,
   onError?: (errorMessage: string) => void
 ): Unsubscribe {
-  if (!db || !auth?.currentUser) {
+  if (!db) {
     return () => {};
   }
+
+  void ensureAuthSession();
 
   const ordersPath = `shops/${SHOP_ID}/orders`;
   const ordersQuery = query(
@@ -903,14 +957,15 @@ export async function updateCloudOrderStatus(
   docId: string,
   status: OrderStatus
 ): Promise<{ updated: boolean; errorMessage?: string }> {
-  if (!db || !auth?.currentUser) {
-    return { updated: false, errorMessage: 'auth_required' };
+  if (!db) {
+    return { updated: false, errorMessage: 'not_configured' };
   }
 
   const orderPath = `shops/${SHOP_ID}/orders/${docId}`;
   const orderRef = doc(db, 'shops', SHOP_ID, 'orders', docId);
 
   try {
+    await ensureAuthSession();
     await updateDoc(orderRef, {
       status,
       updatedAt: serverTimestamp(),

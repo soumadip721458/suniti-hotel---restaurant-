@@ -132,18 +132,15 @@ export function LiveOrdersTab({
           </span>
         </div>
 
-        {isFirebaseConfigured && !adminUser && (
-          <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs font-medium text-amber-900">
-            ☁️ সব গ্রাহকের ফোন থেকে লাইভ ক্লাউড অর্ডার দেখতে উপরের{' '}
-            <strong>Google লগইন (Cloud Sync)</strong> বাটনে ক্লিক করুন। বর্তমানে
-            এই ডিভাইসের স্থানীয় ব্যাকআপ অর্ডার দেখাচ্ছে।
+        {isFirebaseConfigured && !adminUser && !ordersError && (
+          <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-medium text-emerald-900">
+            ☁️ ডিরেক্ট ক্লাউড অর্ডার সিঙ্ক সক্রিয় আছে — সব গ্রাহকের লাইভ অর্ডার ও স্ট্যাটাস পরিবর্তন সরাসরি ক্লাউডে সিঙ্ক হচ্ছে।
           </div>
         )}
 
         {ordersError && (
           <div className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-800">
-            ⚠️ ক্লাউড অর্ডার লোড করতে অনুমতি সমস্যা হয়েছে — অনুমোদিত মালিক /
-            ডেভেলপার Google অ্যাকাউন্ট দিয়ে লগইন করুন।
+            ⚠️ ক্লাউড অর্ডার লোড করতে সমস্যা হয়েছে ({ordersError})।
           </div>
         )}
 
