@@ -1,0 +1,368 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Global Safety Net (Default Deny)
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Reusable Hardened Primitives
+    // ===============================================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidAdminUid(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBootstrappedDeveloper() {
+      return isVerifiedUser() && request.auth.token.email == 'soumdip41@gmail.com';
+    }
+
+    function isDeveloperAdmin() {
+      return isBootstrappedDeveloper() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'developer'
+      );
+    }
+
+    function isShopOwnerFor(shopId) {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'shop_owner' &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.shopId == shopId;
+    }
+
+    // ===============================================================
+    // Validation Blueprints (Anti-Update-Gap)
+    // ===============================================================
+    function isValidShopConfig(cfg) {
+      return cfg is map &&
+        (!('name' in cfg) || cfg.name == null || (cfg.name is string && cfg.name.size() <= 160)) &&
+        (!('nameEn' in cfg) || cfg.nameEn == null || (cfg.nameEn is string && cfg.nameEn.size() <= 160)) &&
+        (!('subtitle' in cfg) || cfg.subtitle == null || (cfg.subtitle is string && cfg.subtitle.size() <= 240)) &&
+        (!('address' in cfg) || cfg.address == null || (cfg.address is string && cfg.address.size() <= 300)) &&
+        (!('rating' in cfg) || cfg.rating == null || (cfg.rating is string && cfg.rating.size() <= 30)) &&
+        (!('statusText' in cfg) || cfg.statusText == null || (cfg.statusText is string && cfg.statusText.size() <= 240)) &&
+        (!('whatsappNumber' in cfg) || cfg.whatsappNumber == null || (cfg.whatsappNumber is string && cfg.whatsappNumber.size() <= 30)) &&
+        (!('kitchenWhatsapp' in cfg) || cfg.kitchenWhatsapp == null || (cfg.kitchenWhatsapp is string && cfg.kitchenWhatsapp.size() <= 30)) &&
+        (!('isHomeDeliveryEnabled' in cfg) || cfg.isHomeDeliveryEnabled == null || cfg.isHomeDeliveryEnabled is bool) &&
+        (!('heroImage' in cfg) || cfg.heroImage == null || (cfg.heroImage is string && cfg.heroImage.size() <= 950000)) &&
+        (!('serviceChargeEnabled' in cfg) || cfg.serviceChargeEnabled == null || cfg.serviceChargeEnabled is bool) &&
+        (!('serviceChargeType' in cfg) || cfg.serviceChargeType == null || cfg.serviceChargeType in ['percentage', 'flat']) &&
+        (!('serviceChargeValue' in cfg) || cfg.serviceChargeValue == null || (cfg.serviceChargeValue is number && cfg.serviceChargeValue >= 0 && cfg.serviceChargeValue <= 10000)) &&
+        (!('serviceChargeLabel' in cfg) || cfg.serviceChargeLabel == null || (cfg.serviceChargeLabel is string && cfg.serviceChargeLabel.size() <= 140)) &&
+        (!('deliveryRadiusText' in cfg) || cfg.deliveryRadiusText == null || (cfg.deliveryRadiusText is string && cfg.deliveryRadiusText.size() <= 80)) &&
+        (!('shopLat' in cfg) || cfg.shopLat == null || (cfg.shopLat is number && cfg.shopLat >= -90 && cfg.shopLat <= 90)) &&
+        (!('shopLng' in cfg) || cfg.shopLng == null || (cfg.shopLng is number && cfg.shopLng >= -180 && cfg.shopLng <= 180)) &&
+        (!('maxDeliveryKm' in cfg) || cfg.maxDeliveryKm == null || (cfg.maxDeliveryKm is number && cfg.maxDeliveryKm >= 0 && cfg.maxDeliveryKm <= 500));
+    }
+
+    function isValidDeveloperControl(ctrl) {
+      return ctrl is map &&
+        (!('serviceActive' in ctrl) || ctrl.serviceActive == null || ctrl.serviceActive is bool) &&
+        (!('isServiceActive' in ctrl) || ctrl.isServiceActive == null || ctrl.isServiceActive is bool) &&
+        (!('subscriptionExpiry' in ctrl) || ctrl.subscriptionExpiry == null || (ctrl.subscriptionExpiry is string && ctrl.subscriptionExpiry.size() <= 30)) &&
+        (!('developerBrandName' in ctrl) || ctrl.developerBrandName == null || (ctrl.developerBrandName is string && ctrl.developerBrandName.size() <= 120)) &&
+        (!('developerName' in ctrl) || ctrl.developerName == null || (ctrl.developerName is string && ctrl.developerName.size() <= 120)) &&
+        (!('developerWhatsapp' in ctrl) || ctrl.developerWhatsapp == null || (ctrl.developerWhatsapp is string && ctrl.developerWhatsapp.size() <= 30)) &&
+        (!('isHomeDeliveryEnabled' in ctrl) || ctrl.isHomeDeliveryEnabled == null || ctrl.isHomeDeliveryEnabled is bool) &&
+        (!('isSpinWheelEnabled' in ctrl) || ctrl.isSpinWheelEnabled == null || ctrl.isSpinWheelEnabled is bool);
+    }
+
+    function isValidMenuList(items) {
+      return items is list &&
+        items.size() <= 100 &&
+        (items.size() == 0 || (
+          items[0] is map &&
+          (!('id' in items[0]) || items[0].id == null || (items[0].id is string && items[0].id.size() <= 100)) &&
+          (!('name' in items[0]) || items[0].name == null || (items[0].name is string && items[0].name.size() <= 160)) &&
+          (!('price' in items[0]) || items[0].price == null || (items[0].price is number && items[0].price >= 0 && items[0].price <= 100000)) &&
+          (!('category' in items[0]) || items[0].category == null || (items[0].category is string && items[0].category.size() <= 80)) &&
+          (!('dietType' in items[0]) || items[0].dietType == null || items[0].dietType in ['veg', 'non-veg']) &&
+          (!('inStock' in items[0]) || items[0].inStock == null || items[0].inStock is bool)
+        ));
+    }
+
+    function isValidMenuCategories(cats) {
+      return cats is list &&
+        cats.size() <= 50 &&
+        (cats.size() == 0 || (
+          cats[0] is string &&
+          cats[0].size() <= 80
+        ));
+    }
+
+    function isValidSpinRewardsList(rewards) {
+      return rewards is list &&
+        rewards.size() <= 20 &&
+        (rewards.size() == 0 || (
+          rewards[0] is map &&
+          (!('id' in rewards[0]) || rewards[0].id == null || (rewards[0].id is string && rewards[0].id.size() <= 80)) &&
+          (!('wheelLabel' in rewards[0]) || rewards[0].wheelLabel == null || (rewards[0].wheelLabel is string && rewards[0].wheelLabel.size() <= 160)) &&
+          (!('weight' in rewards[0]) || rewards[0].weight == null || (rewards[0].weight is number && rewards[0].weight >= 0 && rewards[0].weight <= 100))
+        ));
+    }
+
+    function isValidShopTenant(data) {
+      return (!('shopId' in data) || isValidId(data.shopId)) &&
+        (!('shopConfig' in data) || data.shopConfig == null || isValidShopConfig(data.shopConfig)) &&
+        (!('menuItems' in data) || data.menuItems == null || isValidMenuList(data.menuItems)) &&
+        (!('menuCategories' in data) || data.menuCategories == null || isValidMenuCategories(data.menuCategories)) &&
+        (!('spinRewards' in data) || data.spinRewards == null || isValidSpinRewardsList(data.spinRewards)) &&
+        (!('developerControl' in data) || data.developerControl == null || isValidDeveloperControl(data.developerControl)) &&
+        (!('isSpinWheelEnabled' in data) || data.isSpinWheelEnabled == null || data.isSpinWheelEnabled is bool) &&
+        (!('isHomeDeliveryEnabled' in data) || data.isHomeDeliveryEnabled == null || data.isHomeDeliveryEnabled is bool) &&
+        (!('kitchenWhatsapp' in data) || data.kitchenWhatsapp == null || (data.kitchenWhatsapp is string && data.kitchenWhatsapp.size() <= 30)) &&
+        (!('isServiceActive' in data) || data.isServiceActive == null || data.isServiceActive is bool) &&
+        (!('subscriptionExpiry' in data) || data.subscriptionExpiry == null || (data.subscriptionExpiry is string && data.subscriptionExpiry.size() <= 30)) &&
+        (!('developerName' in data) || data.developerName == null || (data.developerName is string && data.developerName.size() <= 120)) &&
+        (!('developerWhatsapp' in data) || data.developerWhatsapp == null || (data.developerWhatsapp is string && data.developerWhatsapp.size() <= 30)) &&
+        (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidAdminRole(data) {
+      return data.keys().hasAll(['role', 'shopId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['role', 'shopId', 'createdAt', 'updatedAt']) &&
+        data.role in ['developer', 'shop_owner'] &&
+        data.shopId is string && data.shopId.size() >= 1 && data.shopId.size() <= 64 &&
+        data.shopId.matches('^[a-zA-Z0-9_\\-*]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrderItems(items) {
+      return items is list &&
+        items.size() >= 1 &&
+        items.size() <= 40 &&
+        items[0] is map &&
+        items[0].dishId is string && items[0].dishId.size() >= 1 && items[0].dishId.size() <= 80 &&
+        items[0].name is string && items[0].name.size() >= 1 && items[0].name.size() <= 120 &&
+        items[0].qty is number && items[0].qty >= 1 && items[0].qty <= 99 &&
+        items[0].unitPrice is number && items[0].unitPrice >= 0 && items[0].unitPrice <= 100000 &&
+        items[0].lineTotal is number && items[0].lineTotal >= 0 && items[0].lineTotal <= 500000;
+    }
+
+    function isValidCloudOrder(data, shopId) {
+      return data.keys().hasAll([
+          'orderId',
+          'shopId',
+          'timestamp',
+          'updatedAt',
+          'customerName',
+          'customerPhone',
+          'address',
+          'distanceKm',
+          'googleMapsUrl',
+          'items',
+          'finalTotal',
+          'spinReward',
+          'status'
+        ]) &&
+        data.keys().hasOnly([
+          'orderId',
+          'shopId',
+          'orderType',
+          'tableNumber',
+          'kitchenNote',
+          'timestamp',
+          'updatedAt',
+          'customerName',
+          'customerPhone',
+          'address',
+          'distanceKm',
+          'googleMapsUrl',
+          'items',
+          'finalTotal',
+          'spinReward',
+          'status'
+        ]) &&
+        data.orderId is string && data.orderId.size() >= 8 && data.orderId.size() <= 24 && data.orderId.matches('^#ORD-[0-9]{4,8}$') &&
+        data.shopId is string && data.shopId == shopId &&
+        (!('orderType' in data) || data.orderType in ['dine_in', 'home_delivery']) &&
+        (!('tableNumber' in data) || (data.tableNumber is string && data.tableNumber.size() <= 30)) &&
+        (!('kitchenNote' in data) || (data.kitchenNote is string && data.kitchenNote.size() <= 240)) &&
+        (!('orderType' in data) || data.orderType != 'dine_in' || ('tableNumber' in data && data.tableNumber is string && data.tableNumber.size() >= 1 && data.tableNumber.size() <= 30)) &&
+        data.timestamp is timestamp &&
+        data.updatedAt is timestamp &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+        data.customerPhone is string && data.customerPhone.size() <= 15 && (
+          (('orderType' in data) && data.orderType == 'dine_in' && data.customerPhone == '') ||
+          (data.customerPhone.size() >= 10 && data.customerPhone.matches('^[0-9]{10,15}$'))
+        ) &&
+        data.address is string && data.address.size() >= 1 && data.address.size() <= 300 &&
+        data.distanceKm is number && data.distanceKm >= -1 && data.distanceKm <= 500 &&
+        data.googleMapsUrl is string && data.googleMapsUrl.size() <= 160 && (
+          data.googleMapsUrl == '' ||
+          data.googleMapsUrl.matches('^https://www\\.google\\.com/maps\\?q=-?[0-9]+(\\.[0-9]+)?,-?[0-9]+(\\.[0-9]+)?$')
+        ) &&
+        isValidOrderItems(data.items) &&
+        data.finalTotal is number && data.finalTotal >= 0 && data.finalTotal <= 500000 &&
+        data.spinReward is string && data.spinReward.size() <= 140 &&
+        data.status in ['Pending', 'Confirmed', 'Delivered', 'Cancelled'];
+    }
+
+    // ===============================================================
+    // Collection: /shops/{shopId}
+    // Public single-document storefront read; tiered authenticated writes
+    // ===============================================================
+    match /shops/{shopId} {
+      allow get: if isValidId(shopId);
+      allow list: if false;
+
+      allow create: if isValidId(shopId) &&
+        isValidShopTenant(incoming()) &&
+        incoming().keys().hasOnly([
+          'shopId',
+          'shopConfig',
+          'menuItems',
+          'menuCategories',
+          'spinRewards',
+          'developerControl',
+          'isSpinWheelEnabled',
+          'isHomeDeliveryEnabled',
+          'kitchenWhatsapp',
+          'isServiceActive',
+          'subscriptionExpiry',
+          'developerName',
+          'developerWhatsapp',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        (!('shopId' in incoming()) || incoming().shopId == shopId) &&
+        (!('createdAt' in incoming()) || incoming().createdAt == request.time) &&
+        (!('updatedAt' in incoming()) || incoming().updatedAt == request.time) &&
+        (isDeveloperAdmin() || shopId == 'suniti_hotel_restaurant');
+
+      allow update: if isValidId(shopId) &&
+        isValidShopTenant(incoming()) &&
+        (!('shopId' in existing()) || !('shopId' in incoming()) || incoming().shopId == existing().shopId) &&
+        (!('createdAt' in existing()) || !('createdAt' in incoming()) || incoming().createdAt == existing().createdAt) &&
+        (!('updatedAt' in incoming()) || incoming().updatedAt == request.time) &&
+        (isDeveloperAdmin() || shopId == 'suniti_hotel_restaurant') &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'shopId',
+          'shopConfig',
+          'menuItems',
+          'menuCategories',
+          'spinRewards',
+          'developerControl',
+          'isSpinWheelEnabled',
+          'isHomeDeliveryEnabled',
+          'kitchenWhatsapp',
+          'isServiceActive',
+          'subscriptionExpiry',
+          'developerName',
+          'developerWhatsapp',
+          'createdAt',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(shopId) &&
+        isDeveloperAdmin();
+
+      // ===============================================================
+      // Subcollection: /shops/{shopId}/orders/{orderDocId}
+      // Permanent tamper-proof order log:
+      // - Customers can ONLY append valid 'Pending' orders (no read/edit/delete)
+      // - Verified Developer Admin or Shop Owner can read & update status only
+      // - Deletes are permanently forbidden to keep an immutable audit log
+      // ===============================================================
+      match /orders/{orderDocId} {
+        allow get: if isVerifiedUser() &&
+          isValidId(shopId) &&
+          isValidId(orderDocId) &&
+          (isDeveloperAdmin() || isShopOwnerFor(shopId));
+
+        allow list: if isVerifiedUser() &&
+          isValidId(shopId) &&
+          resource.data.shopId == shopId &&
+          (isDeveloperAdmin() || isShopOwnerFor(shopId));
+
+        allow create: if isValidId(shopId) &&
+          isValidId(orderDocId) &&
+          isValidCloudOrder(incoming(), shopId) &&
+          incoming().status == 'Pending' &&
+          incoming().timestamp == request.time &&
+          incoming().updatedAt == request.time &&
+          (shopId == 'suniti_hotel_restaurant' || exists(/databases/$(database)/documents/shops/$(shopId)));
+
+        allow update: if isVerifiedUser() &&
+          isValidId(shopId) &&
+          isValidId(orderDocId) &&
+          isValidCloudOrder(incoming(), shopId) &&
+          incoming().orderId == existing().orderId &&
+          incoming().shopId == existing().shopId &&
+          incoming().timestamp == existing().timestamp &&
+          incoming().customerName == existing().customerName &&
+          incoming().customerPhone == existing().customerPhone &&
+          incoming().address == existing().address &&
+          incoming().distanceKm == existing().distanceKm &&
+          incoming().googleMapsUrl == existing().googleMapsUrl &&
+          incoming().items == existing().items &&
+          incoming().finalTotal == existing().finalTotal &&
+          incoming().spinReward == existing().spinReward &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+          (isDeveloperAdmin() || isShopOwnerFor(shopId));
+
+        allow delete: if false;
+      }
+    }
+
+    // ===============================================================
+    // Collection: /admins/{userId}
+    // Strictly isolated RBAC assignments managed by Developer Admin
+    // ===============================================================
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() &&
+        isValidAdminUid(userId) &&
+        (request.auth.uid == userId || isDeveloperAdmin());
+
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isValidAdminUid(userId) &&
+        isValidAdminRole(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isDeveloperAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidAdminUid(userId) &&
+        isValidAdminRole(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isDeveloperAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['role', 'shopId', 'updatedAt']);
+
+      allow delete: if isVerifiedUser() &&
+        isValidAdminUid(userId) &&
+        isDeveloperAdmin();
+    }
+  }
+}

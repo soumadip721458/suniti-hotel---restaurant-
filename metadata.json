@@ -1,0 +1,10 @@
+{
+  "name": "সুনীতি হোটেল অ্যান্ড রেস্টুরেন্ট (Suniti Hotel & Restaurant)",
+  "description": "সুনীতি হোটেল অ্যান্ড রেস্টুরেন্ট (Suniti Hotel & Restaurant)-এর ডিজিটাল মেনু, স্পিন অ্যান্ড উইন অফার এবং দ্রুত হোয়াটসঅ্যাপ ফুড অর্ডারিং অ্যাপ।",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

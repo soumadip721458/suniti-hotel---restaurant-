@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Playfair Display", "Hind Siliguri", Georgia, serif;
+  --color-plum-deep: #3b0764;
+  --color-plum-royal: #6b21a8;
+  --color-velvet-night: #120b18;
+  --color-mango-saffron: #f59e0b;
+  --color-mango-glow: #fbbf24;
+  --color-saffron-tangerine: #ea580c;
+  --color-vanilla-cream: #fffdf7;
+  --color-plum-ink: #271033;
+}
+
+@layer base {
+  html {
+    font-family: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: "Playfair Display", "Hind Siliguri", Georgia, serif;
+}
+
+/* Smooth infinite marquee for Live Winners Ticker */
+@keyframes ticker-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-ticker {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 30s linear infinite;
+}
+
+.animate-ticker:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle receipt-slip perforation divider */
+.receipt-divider {
+  background-image: radial-gradient(circle, rgba(245, 158, 11, 0.45) 1px, transparent 1px);
+  background-size: 8px 2px;
+  background-repeat: repeat-x;
+  height: 2px;
+}
+
+/* Hide scrollbars cleanly for horizontal category tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ticker {
+    animation: none;
+  }
+}
