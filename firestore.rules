@@ -64,89 +64,50 @@ service cloud.firestore {
     // ===============================================================
     function isValidShopConfig(cfg) {
       return cfg is map &&
-        (!('name' in cfg) || cfg.name == null || (cfg.name is string && cfg.name.size() <= 160)) &&
-        (!('nameEn' in cfg) || cfg.nameEn == null || (cfg.nameEn is string && cfg.nameEn.size() <= 160)) &&
-        (!('subtitle' in cfg) || cfg.subtitle == null || (cfg.subtitle is string && cfg.subtitle.size() <= 240)) &&
-        (!('address' in cfg) || cfg.address == null || (cfg.address is string && cfg.address.size() <= 300)) &&
-        (!('rating' in cfg) || cfg.rating == null || (cfg.rating is string && cfg.rating.size() <= 30)) &&
-        (!('statusText' in cfg) || cfg.statusText == null || (cfg.statusText is string && cfg.statusText.size() <= 240)) &&
-        (!('whatsappNumber' in cfg) || cfg.whatsappNumber == null || (cfg.whatsappNumber is string && cfg.whatsappNumber.size() <= 30)) &&
-        (!('kitchenWhatsapp' in cfg) || cfg.kitchenWhatsapp == null || (cfg.kitchenWhatsapp is string && cfg.kitchenWhatsapp.size() <= 30)) &&
-        (!('adminPin' in cfg) || cfg.adminPin == null || (cfg.adminPin is string && cfg.adminPin.size() <= 30)) &&
-        (!('isHomeDeliveryEnabled' in cfg) || cfg.isHomeDeliveryEnabled == null || cfg.isHomeDeliveryEnabled is bool) &&
-        (!('heroImage' in cfg) || cfg.heroImage == null || (cfg.heroImage is string && cfg.heroImage.size() <= 950000)) &&
-        (!('serviceChargeEnabled' in cfg) || cfg.serviceChargeEnabled == null || cfg.serviceChargeEnabled is bool) &&
-        (!('serviceChargeType' in cfg) || cfg.serviceChargeType == null || cfg.serviceChargeType in ['percentage', 'flat']) &&
-        (!('serviceChargeValue' in cfg) || cfg.serviceChargeValue == null || (cfg.serviceChargeValue is number && cfg.serviceChargeValue >= 0 && cfg.serviceChargeValue <= 10000)) &&
-        (!('serviceChargeLabel' in cfg) || cfg.serviceChargeLabel == null || (cfg.serviceChargeLabel is string && cfg.serviceChargeLabel.size() <= 140)) &&
-        (!('deliveryRadiusText' in cfg) || cfg.deliveryRadiusText == null || (cfg.deliveryRadiusText is string && cfg.deliveryRadiusText.size() <= 80)) &&
-        (!('shopLat' in cfg) || cfg.shopLat == null || (cfg.shopLat is number && cfg.shopLat >= -90 && cfg.shopLat <= 90)) &&
-        (!('shopLng' in cfg) || cfg.shopLng == null || (cfg.shopLng is number && cfg.shopLng >= -180 && cfg.shopLng <= 180)) &&
-        (!('maxDeliveryKm' in cfg) || cfg.maxDeliveryKm == null || (cfg.maxDeliveryKm is number && cfg.maxDeliveryKm >= 0 && cfg.maxDeliveryKm <= 500));
+        cfg.size() <= 30 &&
+        (!('name' in cfg) || (cfg.name is string && cfg.name.size() <= 160)) &&
+        (!('whatsappNumber' in cfg) || (cfg.whatsappNumber is string && cfg.whatsappNumber.size() <= 30)) &&
+        (!('kitchenWhatsapp' in cfg) || (cfg.kitchenWhatsapp is string && cfg.kitchenWhatsapp.size() <= 30)) &&
+        (!('heroImage' in cfg) || (cfg.heroImage is string && cfg.heroImage.size() <= 950000));
     }
 
     function isValidDeveloperControl(ctrl) {
       return ctrl is map &&
-        (!('serviceActive' in ctrl) || ctrl.serviceActive == null || ctrl.serviceActive is bool) &&
-        (!('isServiceActive' in ctrl) || ctrl.isServiceActive == null || ctrl.isServiceActive is bool) &&
-        (!('subscriptionExpiry' in ctrl) || ctrl.subscriptionExpiry == null || (ctrl.subscriptionExpiry is string && ctrl.subscriptionExpiry.size() <= 30)) &&
-        (!('developerBrandName' in ctrl) || ctrl.developerBrandName == null || (ctrl.developerBrandName is string && ctrl.developerBrandName.size() <= 120)) &&
-        (!('developerName' in ctrl) || ctrl.developerName == null || (ctrl.developerName is string && ctrl.developerName.size() <= 120)) &&
-        (!('developerWhatsapp' in ctrl) || ctrl.developerWhatsapp == null || (ctrl.developerWhatsapp is string && ctrl.developerWhatsapp.size() <= 30)) &&
-        (!('isHomeDeliveryEnabled' in ctrl) || ctrl.isHomeDeliveryEnabled == null || ctrl.isHomeDeliveryEnabled is bool) &&
-        (!('isSpinWheelEnabled' in ctrl) || ctrl.isSpinWheelEnabled == null || ctrl.isSpinWheelEnabled is bool);
+        ctrl.size() <= 15 &&
+        (!('serviceActive' in ctrl) || ctrl.serviceActive is bool) &&
+        (!('subscriptionExpiry' in ctrl) || (ctrl.subscriptionExpiry is string && ctrl.subscriptionExpiry.size() <= 30)) &&
+        (!('isHomeDeliveryEnabled' in ctrl) || ctrl.isHomeDeliveryEnabled is bool) &&
+        (!('isSpinWheelEnabled' in ctrl) || ctrl.isSpinWheelEnabled is bool);
     }
 
     function isValidMenuList(items) {
-      return items is list &&
-        items.size() <= 100 &&
-        (items.size() == 0 || (
-          items[0] is map &&
-          (!('id' in items[0]) || items[0].id == null || (items[0].id is string && items[0].id.size() <= 100)) &&
-          (!('name' in items[0]) || items[0].name == null || (items[0].name is string && items[0].name.size() <= 160)) &&
-          (!('price' in items[0]) || items[0].price == null || (items[0].price is number && items[0].price >= 0 && items[0].price <= 100000)) &&
-          (!('category' in items[0]) || items[0].category == null || (items[0].category is string && items[0].category.size() <= 80)) &&
-          (!('dietType' in items[0]) || items[0].dietType == null || items[0].dietType in ['veg', 'non-veg']) &&
-          (!('inStock' in items[0]) || items[0].inStock == null || items[0].inStock is bool)
-        ));
+      return items is list && items.size() <= 100;
     }
 
     function isValidMenuCategories(cats) {
-      return cats is list &&
-        cats.size() <= 50 &&
-        (cats.size() == 0 || (
-          cats[0] is string &&
-          cats[0].size() <= 80
-        ));
+      return cats is list && cats.size() <= 50;
     }
 
     function isValidSpinRewardsList(rewards) {
-      return rewards is list &&
-        rewards.size() <= 20 &&
-        (rewards.size() == 0 || (
-          rewards[0] is map &&
-          (!('id' in rewards[0]) || rewards[0].id == null || (rewards[0].id is string && rewards[0].id.size() <= 80)) &&
-          (!('wheelLabel' in rewards[0]) || rewards[0].wheelLabel == null || (rewards[0].wheelLabel is string && rewards[0].wheelLabel.size() <= 160)) &&
-          (!('weight' in rewards[0]) || rewards[0].weight == null || (rewards[0].weight is number && rewards[0].weight >= 0 && rewards[0].weight <= 100))
-        ));
+      return rewards is list && rewards.size() <= 20;
     }
 
     function isValidShopTenant(data) {
-      return (!('shopId' in data) || data.shopId == null || isValidId(data.shopId)) &&
-        (!('shopConfig' in data) || data.shopConfig == null || isValidShopConfig(data.shopConfig)) &&
-        (!('menuItems' in data) || data.menuItems == null || isValidMenuList(data.menuItems)) &&
-        (!('menuCategories' in data) || data.menuCategories == null || isValidMenuCategories(data.menuCategories)) &&
-        (!('spinRewards' in data) || data.spinRewards == null || isValidSpinRewardsList(data.spinRewards)) &&
-        (!('developerControl' in data) || data.developerControl == null || isValidDeveloperControl(data.developerControl)) &&
-        (!('isSpinWheelEnabled' in data) || data.isSpinWheelEnabled == null || data.isSpinWheelEnabled is bool) &&
-        (!('isHomeDeliveryEnabled' in data) || data.isHomeDeliveryEnabled == null || data.isHomeDeliveryEnabled is bool) &&
-        (!('kitchenWhatsapp' in data) || data.kitchenWhatsapp == null || (data.kitchenWhatsapp is string && data.kitchenWhatsapp.size() <= 30)) &&
-        (!('isServiceActive' in data) || data.isServiceActive == null || data.isServiceActive is bool) &&
-        (!('subscriptionExpiry' in data) || data.subscriptionExpiry == null || (data.subscriptionExpiry is string && data.subscriptionExpiry.size() <= 30)) &&
-        (!('developerName' in data) || data.developerName == null || (data.developerName is string && data.developerName.size() <= 120)) &&
-        (!('developerWhatsapp' in data) || data.developerWhatsapp == null || (data.developerWhatsapp is string && data.developerWhatsapp.size() <= 30)) &&
-        (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp) &&
-        (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp);
+      return (!('shopId' in data) || isValidId(data.shopId)) &&
+        (!('shopConfig' in data) || isValidShopConfig(data.shopConfig)) &&
+        (!('menuItems' in data) || isValidMenuList(data.menuItems)) &&
+        (!('menuCategories' in data) || isValidMenuCategories(data.menuCategories)) &&
+        (!('spinRewards' in data) || isValidSpinRewardsList(data.spinRewards)) &&
+        (!('developerControl' in data) || isValidDeveloperControl(data.developerControl)) &&
+        (!('isSpinWheelEnabled' in data) || data.isSpinWheelEnabled is bool) &&
+        (!('isHomeDeliveryEnabled' in data) || data.isHomeDeliveryEnabled is bool) &&
+        (!('kitchenWhatsapp' in data) || (data.kitchenWhatsapp is string && data.kitchenWhatsapp.size() <= 30)) &&
+        (!('isServiceActive' in data) || data.isServiceActive is bool) &&
+        (!('subscriptionExpiry' in data) || (data.subscriptionExpiry is string && data.subscriptionExpiry.size() <= 30)) &&
+        (!('developerName' in data) || (data.developerName is string && data.developerName.size() <= 120)) &&
+        (!('developerWhatsapp' in data) || (data.developerWhatsapp is string && data.developerWhatsapp.size() <= 30)) &&
+        (!('createdAt' in data) || data.createdAt is timestamp) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
     function isValidAdminRole(data) {
@@ -264,11 +225,7 @@ service cloud.firestore {
 
       allow update: if isValidId(shopId) &&
         isValidShopTenant(incoming()) &&
-        (!('shopId' in existing()) || !('shopId' in incoming()) || incoming().shopId == existing().shopId) &&
-        (!('createdAt' in existing()) || !('createdAt' in incoming()) || incoming().createdAt == existing().createdAt) &&
-        (!('updatedAt' in incoming()) || incoming().updatedAt == request.time) &&
-        (isSunitiTenant(shopId) || isDeveloperAdmin() || isShopOwnerFor(shopId)) &&
-        incoming().diff(existing()).affectedKeys().hasOnly([
+        incoming().keys().hasOnly([
           'shopId',
           'shopConfig',
           'menuItems',
@@ -284,7 +241,11 @@ service cloud.firestore {
           'developerWhatsapp',
           'createdAt',
           'updatedAt'
-        ]);
+        ]) &&
+        (!('shopId' in existing()) || !('shopId' in incoming()) || incoming().shopId == existing().shopId) &&
+        (!('createdAt' in existing()) || !('createdAt' in incoming()) || incoming().createdAt == existing().createdAt) &&
+        (!('updatedAt' in incoming()) || incoming().updatedAt == request.time) &&
+        (isSunitiTenant(shopId) || isDeveloperAdmin() || isShopOwnerFor(shopId));
 
       allow delete: if isVerifiedUser() &&
         isValidId(shopId) &&
