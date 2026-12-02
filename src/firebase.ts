@@ -55,19 +55,11 @@ import type {
 export const SHOP_ID = 'suniti_hotel_restaurant';
 
 /**
- * Custom Firebase Web Config (override these placeholder keys if deploying to your own external Firebase project).
- * While these remain placeholders, the app automatically uses the provisioned `firebase-applet-config.json`
- * (or gracefully falls back to `localStorage` if neither is configured).
+ * Resolves the active Firebase Web Config:
+ * 1. Optional `VITE_FIREBASE_*` environment variable overrides (for external deployments).
+ * 2. Provisioned `firebase-applet-config.json` bundled with this project.
+ * 3. Graceful `localStorage` fallback if neither is configured.
  */
-export const firebaseConfig = {
-  apiKey: 'YOUR_FIREBASE_API_KEY',
-  authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-  projectId: 'YOUR_PROJECT_ID',
-  storageBucket: 'YOUR_PROJECT_ID.firebasestorage.app',
-  messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-  appId: 'YOUR_FIREBASE_APP_ID',
-};
-
 interface ResolvedFirebaseConfig {
   apiKey: string;
   authDomain: string;
@@ -81,21 +73,32 @@ interface ResolvedFirebaseConfig {
 function isPlaceholder(value?: string): boolean {
   if (!value) return true;
   const trimmed = value.trim();
-  return (
-    trimmed.length === 0 ||
-    trimmed.startsWith('YOUR_') ||
-    trimmed.includes('remixed-project-id')
-  );
+  return trimmed.length === 0 || trimmed.includes('remixed-project-id');
 }
 
 function resolveActiveFirebaseConfig(): ResolvedFirebaseConfig | null {
-  const customReady =
-    !isPlaceholder(firebaseConfig.apiKey) &&
-    !isPlaceholder(firebaseConfig.projectId) &&
-    !isPlaceholder(firebaseConfig.appId);
+  const env = import.meta.env;
+  const envApiKey = env.VITE_FIREBASE_API_KEY as string | undefined;
+  const envProjectId = env.VITE_FIREBASE_PROJECT_ID as string | undefined;
+  const envAppId = env.VITE_FIREBASE_APP_ID as string | undefined;
 
-  if (customReady) {
-    return { ...firebaseConfig };
+  if (
+    !isPlaceholder(envApiKey) &&
+    !isPlaceholder(envProjectId) &&
+    !isPlaceholder(envAppId)
+  ) {
+    return {
+      apiKey: envApiKey!.trim(),
+      authDomain: String(env.VITE_FIREBASE_AUTH_DOMAIN || '').trim(),
+      projectId: envProjectId!.trim(),
+      storageBucket: String(env.VITE_FIREBASE_STORAGE_BUCKET || '').trim(),
+      messagingSenderId: String(
+        env.VITE_FIREBASE_MESSAGING_SENDER_ID || ''
+      ).trim(),
+      appId: envAppId!.trim(),
+      firestoreDatabaseId:
+        String(env.VITE_FIREBASE_DATABASE_ID || '').trim() || undefined,
+    };
   }
 
   const prov = provisionedConfig as Partial<ResolvedFirebaseConfig> | undefined;
@@ -158,10 +161,12 @@ export async function ensureAuthSession(): Promise<User | null> {
         const credential = await signInAnonymously(auth);
         return credential.user;
       } catch (err) {
-        console.warn(
-          'Anonymous auth fallback skipped:',
-          err instanceof Error ? err.message : String(err)
-        );
+        if (import.meta.env.DEV) {
+          console.warn(
+            'Anonymous auth fallback skipped:',
+            err instanceof Error ? err.message : String(err)
+          );
+        }
         return auth.currentUser ?? null;
       } finally {
         anonymousAuthPromise = null;
@@ -229,9 +234,11 @@ export function handleFirestoreError(
     operationType,
     path,
   };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  if (import.meta.env.DEV) {
+    console.error('Firestore Error: ', JSON.stringify(errInfo));
+  }
   if (rethrow) {
-    throw new Error(JSON.stringify(errInfo));
+    throw new Error('Cloud sync operation failed.');
   }
   return errInfo;
 }
@@ -245,6 +252,7 @@ async function testConnection() {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
     if (
+      import.meta.env.DEV &&
       error instanceof Error &&
       error.message.includes('the client is offline')
     ) {
@@ -639,19 +647,14 @@ async function executeShopTenantSync(
   } catch (error) {
     const rawMessage =
       error instanceof Error ? error.message : String(error);
-    const info = handleFirestoreError(
-      error,
-      OperationType.WRITE,
-      shopPath,
-      false
-    );
+    handleFirestoreError(error, OperationType.WRITE, shopPath, false);
     const lower = rawMessage.toLowerCase();
     const isPerm =
       lower.includes('permission') || lower.includes('insufficient');
     return {
       synced: false,
       reason: isPerm ? 'permission_denied' : 'failed',
-      errorMessage: rawMessage || info.error,
+      errorMessage: isPerm ? 'permission_denied' : 'write_failed',
     };
   }
 }
@@ -851,13 +854,8 @@ export async function saveCloudOrderToFirestore(
     }
     return { savedToCloud: true };
   } catch (error) {
-    const info = handleFirestoreError(
-      error,
-      OperationType.CREATE,
-      orderPath,
-      false
-    );
-    return { savedToCloud: false, errorMessage: info.error };
+    handleFirestoreError(error, OperationType.CREATE, orderPath, false);
+    return { savedToCloud: false, errorMessage: 'write_failed' };
   }
 }
 
@@ -939,13 +937,8 @@ export function subscribeToCloudOrders(
       onOrders(parsed);
     },
     (error) => {
-      const info = handleFirestoreError(
-        error,
-        OperationType.LIST,
-        ordersPath,
-        false
-      );
-      onError?.(info.error);
+      handleFirestoreError(error, OperationType.LIST, ordersPath, false);
+      onError?.('read_failed');
     }
   );
 }
@@ -972,12 +965,7 @@ export async function updateCloudOrderStatus(
     });
     return { updated: true };
   } catch (error) {
-    const info = handleFirestoreError(
-      error,
-      OperationType.UPDATE,
-      orderPath,
-      false
-    );
-    return { updated: false, errorMessage: info.error };
+    handleFirestoreError(error, OperationType.UPDATE, orderPath, false);
+    return { updated: false, errorMessage: 'update_failed' };
   }
 }

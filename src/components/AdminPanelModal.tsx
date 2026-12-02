@@ -216,21 +216,26 @@ export function AdminPanelModal({
           message: '✅ ক্লাউডে সেভ হয়েছে — সব ফোনে আপডেট হয়েছে!',
         });
       } else {
+        const friendlyDetail =
+          res.reason === 'permission_denied'
+            ? 'অনুমতি যাচাই করা যায়নি — অনুগ্রহ করে Google অ্যাকাউন্ট দিয়ে লগইন করে আবার চেষ্টা করুন।'
+            : res.reason === 'not_configured'
+            ? 'ক্লাউড সংযোগ সক্রিয় নেই — পরিবর্তনটি এই ডিভাইসে সংরক্ষিত আছে।'
+            : 'নেটওয়ার্ক বা সার্ভার সংযোগে সাময়িক সমস্যা হয়েছে — একটু পরে আবার চেষ্টা করুন।';
         setCloudFeedback({
           type: 'error',
-          message: '⚠️ Firestore ক্লাউড সেভ ব্যর্থ হয়েছে (লোকাল স্টোরেজে সেভ আছে)',
-          detail: res.errorMessage || res.reason || 'Unknown Firestore error',
+          message: '⚠️ ক্লাউড সেভ সম্পন্ন হয়নি (লোকাল স্টোরেজে সেভ আছে)',
+          detail: friendlyDetail,
         });
       }
       return res;
-    } catch (err) {
-      const errMsg = err instanceof Error ? err.message : String(err);
+    } catch {
       setCloudFeedback({
         type: 'error',
-        message: '⚠️ Firestore ক্লাউড সেভ ব্যর্থ হয়েছে',
-        detail: errMsg,
+        message: '⚠️ ক্লাউড সেভ সম্পন্ন হয়নি',
+        detail: 'নেটওয়ার্ক সংযোগ পরীক্ষা করে অনুগ্রহ করে আবার চেষ্টা করুন।',
       });
-      return { synced: false, reason: 'failed', errorMessage: errMsg };
+      return { synced: false, reason: 'failed' };
     }
   };
 

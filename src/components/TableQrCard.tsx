@@ -94,7 +94,7 @@ export function TableQrCard({ shop, onNotify }: TableQrCardProps) {
   const baseUrl =
     typeof window !== 'undefined'
       ? window.location.origin
-      : 'https://suniti-hotel-restaurant.vercel.app';
+      : 'https://sunitihotel.vercel.app';
   const cleanTable = selectedTable.trim();
   const liveUrl = cleanTable
     ? `${baseUrl}/?table=${encodeURIComponent(cleanTable)}`
@@ -152,37 +152,9 @@ export function TableQrCard({ shop, onNotify }: TableQrCardProps) {
     }
 
     if (inIframe || downloadFailed) {
-      let opened = false;
-      try {
-        const win = window.open(
-          objectUrl || href,
-          '_blank',
-          'noopener,noreferrer'
-        );
-        if (win) {
-          opened = true;
-        }
-      } catch {
-        opened = false;
-      }
-
-      if (!opened && href.startsWith('data:')) {
-        try {
-          const fallbackWin = window.open('', '_blank');
-          if (fallbackWin) {
-            fallbackWin.document.write(
-              `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${filename}</title><style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1d1e2c;color:#fff;font-family:sans-serif;padding:16px;text-align:center}img{max-width:100%;height:auto;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.4)}p{margin:14px 0 0;font-size:14px;color:#ffd166}</style></head><body><img src="${href}" alt="Table QR Code" /><p>ছবিটি সেভ করতে ছবির ওপর চেপে ধরে Save Image করুন</p></body></html>`
-            );
-            fallbackWin.document.close();
-          }
-        } catch {
-          // Ignore popup errors; inline preview below remains available
-        }
-      }
-
       setGeneratedPreviewUrl(href);
       onNotify(
-        'ছবিটি নতুন ট্যাবে খুলেছে — সেভ করতে ছবির ওপর চেপে ধরে Save Image করুন'
+        'নিচে QR পোস্টার তৈরি হয়েছে — সেভ করতে ছবির ওপর চেপে ধরে Save Image করুন'
       );
     } else {
       onNotify(defaultSuccessToast);
@@ -221,17 +193,17 @@ export function TableQrCard({ shop, onNotify }: TableQrCardProps) {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, W, H);
 
-      // Decorative crimson outer border
+      // Decorative Royal Plum outer border
       drawRoundedRect(ctx, 28, 28, W - 56, H - 56, 44);
       ctx.lineWidth = 10;
-      ctx.strokeStyle = '#d90429';
+      ctx.strokeStyle = '#3b0764';
       ctx.stroke();
 
-      // Top dark crimson/charcoal header band
+      // Top Royal Plum header band
       const headerGrad = ctx.createLinearGradient(0, 34, W, 310);
-      headerGrad.addColorStop(0, '#d90429');
-      headerGrad.addColorStop(0.65, '#9b041f');
-      headerGrad.addColorStop(1, '#1d1e2c');
+      headerGrad.addColorStop(0, '#3b0764');
+      headerGrad.addColorStop(0.6, '#581c87');
+      headerGrad.addColorStop(1, '#6b21a8');
 
       ctx.save();
       drawRoundedRect(ctx, 34, 34, W - 68, 260, 38);
@@ -240,8 +212,8 @@ export function TableQrCard({ shop, onNotify }: TableQrCardProps) {
       ctx.fillRect(34, 34, W - 68, 260);
       ctx.restore();
 
-      // Golden accent bar under header
-      ctx.fillStyle = '#ff9f1c';
+      // Mango Saffron accent bar under header
+      ctx.fillStyle = '#f59e0b';
       ctx.fillRect(160, 282, W - 320, 10);
 
       // Restaurant Name
@@ -337,8 +309,8 @@ export function TableQrCard({ shop, onNotify }: TableQrCardProps) {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-bold text-[#1d1e2c] flex items-center gap-2">
-            <QrCode className="w-5 h-5 text-[#d90429]" />
+          <h3 className="text-base font-bold text-[#271033] flex items-center gap-2">
+            <QrCode className="w-5 h-5 text-[#6B21A8]" />
             <span>📲 দোকানের QR কোড ডাউনলোড (Table QR)</span>
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -348,10 +320,10 @@ export function TableQrCard({ shop, onNotify }: TableQrCardProps) {
       </div>
 
       {/* Optional Table Number Selector (?table=X auto-selects Dine-In) */}
-      <div className="mx-auto max-w-sm rounded-2xl bg-[#f4f5f7] border border-slate-200 p-3 space-y-2">
+      <div className="mx-auto max-w-sm rounded-2xl bg-[#FFF9EB] border border-[#FDE68A] p-3 space-y-2">
         <label
           htmlFor="qr-table-select"
-          className="block text-xs font-bold text-[#1d1e2c]"
+          className="block text-xs font-bold text-[#271033]"
         >
           🪑 নির্দিষ্ট টেবিলের QR তৈরি করুন (ঐচ্ছিক — স্ক্যান করলেই টেবিল সিলেক্ট হবে):
         </label>
@@ -360,7 +332,7 @@ export function TableQrCard({ shop, onNotify }: TableQrCardProps) {
             id="qr-table-select"
             value={selectedTable}
             onChange={(e) => setSelectedTable(e.target.value)}
-            className="flex-1 min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-[#1d1e2c] focus:border-[#d90429] focus:outline-none"
+            className="flex-1 min-h-[42px] px-3 py-1.5 rounded-xl border border-[#FDE68A] bg-white text-xs sm:text-sm font-semibold text-[#271033] focus:border-[#6B21A8] focus:outline-none"
           >
             <option value="">সাধারণ মেনু QR (সব টেবিল)</option>
             {Array.from({ length: 15 }, (_, i) => String(i + 1)).map((num) => (
@@ -373,33 +345,33 @@ export function TableQrCard({ shop, onNotify }: TableQrCardProps) {
       </div>
 
       {/* Ready-to-Print Bengali Promotional Frame Card */}
-      <div className="mx-auto max-w-sm rounded-3xl bg-white border-[3px] border-[#d90429] shadow-lg overflow-hidden">
+      <div className="mx-auto max-w-sm rounded-3xl bg-white border-[3px] border-[#3B0764] shadow-lg overflow-hidden">
         {/* Poster Header */}
-        <div className="bg-gradient-to-r from-[#d90429] via-[#a90422] to-[#1d1e2c] px-5 py-4 text-center text-white relative">
+        <div className="bg-gradient-to-r from-[#3B0764] via-[#581C87] to-[#6B21A8] px-5 py-4 text-center text-white relative">
           <h4 className="text-xl font-bold leading-snug tracking-tight">
             {shop.name}
           </h4>
           {cleanTable && (
-            <span className="inline-block mt-1 px-3 py-0.5 rounded-full bg-[#ff9f1c] text-[#1d1e2c] text-xs font-extrabold">
+            <span className="inline-block mt-1 px-3 py-0.5 rounded-full bg-[#F59E0B] text-[#271033] text-xs font-extrabold">
               🍽️ টেবিল নং: {cleanTable}
             </span>
           )}
-          <p className="text-xs font-medium text-[#ffd166] mt-0.5">
+          <p className="text-xs font-medium text-[#FDE68A] mt-0.5">
             📍 {shop.address}
           </p>
-          <div className="mx-auto mt-2.5 h-1 w-24 rounded-full bg-[#ff9f1c]" />
+          <div className="mx-auto mt-2.5 h-1 w-24 rounded-full bg-[#F59E0B]" />
         </div>
 
         {/* Poster Body */}
         <div className="p-5 text-center space-y-4">
-          <div className="rounded-2xl bg-[#fff6e3] border border-[#ff9f1c]/70 px-3.5 py-2.5">
-            <p className="text-sm font-bold text-[#1d1e2c] leading-snug">
-              🎁 স্ক্যান করে চাকা ঘোরান আর জিতে নিন ফ্রি খাবার ও ডিসকাউন্ট!
+          <div className="rounded-2xl bg-[#FFF9EB] border border-[#F59E0B]/60 px-3.5 py-2.5">
+            <p className="text-sm font-bold text-[#271033] leading-snug">
+              🎁 স্ক্যান করে মেনু দেখুন ও সরাসরি টেবিল বা হোম ডেলিভারি অর্ডার করুন!
             </p>
           </div>
 
           {/* Crisp High-Resolution QR Box */}
-          <div className="mx-auto w-56 h-56 sm:w-60 sm:h-60 rounded-2xl border-2 border-[#1d1e2c] bg-white p-3 shadow-inner flex items-center justify-center">
+          <div className="mx-auto w-52 h-52 sm:w-60 sm:h-60 rounded-2xl border-2 border-[#3B0764] bg-white p-3 shadow-inner flex items-center justify-center">
             {qrDataUrl ? (
               <img
                 src={qrDataUrl}
@@ -415,9 +387,9 @@ export function TableQrCard({ shop, onNotify }: TableQrCardProps) {
           </div>
 
           {/* WhatsApp Callout */}
-          <div className="rounded-xl bg-[#1d1e2c] text-white px-4 py-2.5 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold">
-            <Smartphone className="w-4 h-4 text-[#ff9f1c] shrink-0" />
-            <span>📱 হোয়াটসঅ্যাপে ঘরে বসে অর্ডার করুন</span>
+          <div className="rounded-xl bg-[#3B0764] text-white px-4 py-2.5 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold">
+            <Smartphone className="w-4 h-4 text-[#FBBF24] shrink-0" />
+            <span>📱 হোয়াটসঅ্যাপে দ্রুত অর্ডার করুন</span>
           </div>
 
           <p className="text-[11px] font-mono text-slate-400 truncate">
@@ -432,7 +404,7 @@ export function TableQrCard({ shop, onNotify }: TableQrCardProps) {
           type="button"
           onClick={handleDownloadPoster}
           disabled={!qrDataUrl || isDownloading}
-          className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#d90429] hover:bg-[#b30322] disabled:opacity-60 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer"
+          className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#F59E0B] hover:from-[#C2410C] hover:to-[#D97706] disabled:opacity-60 active:scale-[0.98] text-white font-extrabold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer"
         >
           <Download className="w-5 h-5 shrink-0" />
           <span>
@@ -452,17 +424,17 @@ export function TableQrCard({ shop, onNotify }: TableQrCardProps) {
                 'শুধু QR কোড ছবি ডাউনলোড হয়েছে!'
               );
             }}
-            className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#1d1e2c] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-[#FFF9EB] hover:bg-[#FEF3C7] active:scale-[0.98] border border-[#FDE68A] text-[#271033] font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
           >
-            <QrCode className="w-4 h-4 text-slate-600" />
+            <QrCode className="w-4 h-4 text-[#6B21A8]" />
             <span>শুধু সাদা-কালো QR কোড ছবি ডাউনলোড</span>
           </button>
         )}
 
         {generatedPreviewUrl && (
-          <div className="rounded-2xl bg-[#fff8eb] border border-[#ff9f1c]/60 p-3 text-center space-y-2">
-            <p className="text-xs font-semibold text-[#1d1e2c]">
-              ছবিটি নতুন ট্যাবে না খুললে নিচের ছবির ওপর চেপে ধরে <strong>Save Image</strong> করুন:
+          <div className="rounded-2xl bg-[#FFF9EB] border border-[#F59E0B]/60 p-3 text-center space-y-2">
+            <p className="text-xs font-semibold text-[#271033]">
+              ছবিটি সেভ করতে নিচের ছবির ওপর চেপে ধরে <strong>Save Image</strong> করুন:
             </p>
             <img
               src={generatedPreviewUrl}

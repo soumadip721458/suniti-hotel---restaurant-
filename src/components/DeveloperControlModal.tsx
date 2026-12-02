@@ -104,10 +104,16 @@ export function DeveloperControlModal({
           '✅ ডেভেলপার সেটিংস ক্লাউডে সেভ হয়েছে — সব ফোনে আপডেট হয়েছে!',
       });
     } else if (res) {
+      const friendlyDetail =
+        res.reason === 'permission_denied'
+          ? 'ক্লাউড অনুমতি পাওয়া যায়নি — অনুগ্রহ করে Google অ্যাকাউন্ট দিয়ে সাইন ইন করে আবার চেষ্টা করুন।'
+          : res.reason === 'not_configured'
+          ? 'ক্লাউড সংযোগ সক্রিয় নেই — পরিবর্তনটি এই ডিভাইসে সংরক্ষিত আছে।'
+          : 'নেটওয়ার্ক সংযোগে সাময়িক সমস্যা হয়েছে — একটু পরে আবার চেষ্টা করুন।';
       setCloudFeedback({
         type: 'error',
-        message: '⚠️ Firestore ক্লাউডে সেভ ব্যর্থ হয়েছে (লোকাল সেভ আছে)',
-        detail: res.errorMessage || res.reason || 'Unknown Firestore error',
+        message: '⚠️ ক্লাউডে সেভ সম্পন্ন হয়নি (লোকাল সেভ আছে)',
+        detail: friendlyDetail,
       });
     }
   };
@@ -178,12 +184,11 @@ export function DeveloperControlModal({
           );
         }
       }
-    } catch (err) {
-      const detail = err instanceof Error ? err.message : String(err);
+    } catch {
       setCloudFeedback({
         type: 'error',
-        message: '⚠️ Firestore ক্লাউডে সেভ ব্যর্থ হয়েছে',
-        detail,
+        message: '⚠️ ক্লাউডে সেভ সম্পন্ন হয়নি',
+        detail: 'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
       });
     } finally {
       writeInFlightRef.current = false;
@@ -211,12 +216,11 @@ export function DeveloperControlModal({
     try {
       const res = await onSaveDeveloperControl(cleaned);
       applyCloudResult(res);
-    } catch (err) {
-      const detail = err instanceof Error ? err.message : String(err);
+    } catch {
       setCloudFeedback({
         type: 'error',
-        message: '⚠️ Firestore ক্লাউডে সেভ ব্যর্থ হয়েছে',
-        detail,
+        message: '⚠️ ক্লাউডে সেভ সম্পন্ন হয়নি',
+        detail: 'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
       });
     } finally {
       writeInFlightRef.current = false;
@@ -253,12 +257,11 @@ export function DeveloperControlModal({
     try {
       const res = await onPushAllToCloud();
       applyCloudResult(res);
-    } catch (err) {
-      const detail = err instanceof Error ? err.message : String(err);
+    } catch {
       setCloudFeedback({
         type: 'error',
-        message: '⚠️ Firestore ক্লাউডে পাবলিশ ব্যর্থ হয়েছে',
-        detail,
+        message: '⚠️ ক্লাউডে পাবলিশ সম্পন্ন হয়নি',
+        detail: 'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
       });
     } finally {
       writeInFlightRef.current = false;

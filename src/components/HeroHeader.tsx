@@ -42,7 +42,7 @@ export function HeroHeader({
         {/* Midnight Plum & Mango Saffron Split-Card Hero */}
         <div className="relative rounded-[26px] overflow-hidden border border-[#F59E0B]/50 dark:border-[#FBBF24]/40 bg-[#3B0764] dark:bg-[#1E0B2E] shadow-[0_20px_50px_-18px_rgba(59,7,100,0.48)] dark:shadow-[0_20px_52px_-16px_rgba(0,0,0,0.75)]">
           {/* Top Utility Strip inside Card */}
-          <div className="relative z-20 flex items-center justify-between gap-2.5 px-4 sm:px-6 pt-4 pb-3 border-b border-[#F59E0B]/20 bg-[#2A054A]/70 backdrop-blur-md">
+          <div className="relative z-20 flex items-center justify-between gap-2 px-3 sm:px-6 pt-3.5 sm:pt-4 pb-3 border-b border-[#F59E0B]/20 bg-[#2A054A]/70 backdrop-blur-md">
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
@@ -96,7 +96,7 @@ export function HeroHeader({
                     ? 'ডার্ক মোড'
                     : 'Dark Mode'
                 }
-                className="w-9.5 h-9.5 rounded-xl bg-white/10 hover:bg-white/18 backdrop-blur-md border border-[#F59E0B]/35 text-[#FFFDF7] flex items-center justify-center active:scale-[0.95] transition-all cursor-pointer shrink-0"
+                className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-[#F59E0B]/35 text-[#FFFDF7] flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]"
               >
                 {isDarkMode ? (
                   <Sun className="w-4 h-4 text-[#FBBF24]" />
@@ -268,7 +268,7 @@ export function HeroHeader({
           <button
             type="button"
             onClick={onRatingClick}
-            className="px-2.5 sm:px-4 py-3 sm:py-3.5 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 text-center sm:text-left hover:bg-[#FFFBEB] dark:hover:bg-[#271836] transition-colors cursor-pointer"
+            className="px-2 sm:px-4 py-3 sm:py-3.5 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 text-center sm:text-left hover:bg-[#FFFBEB] dark:hover:bg-[#271836] active:scale-[0.98] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#F59E0B]"
           >
             <span className="w-8 h-8 rounded-xl bg-[#FEF3C7] dark:bg-[#F59E0B]/20 border border-[#FDE68A] dark:border-[#FBBF24]/30 text-[#D97706] dark:text-[#FBBF24] flex items-center justify-center shrink-0">
               <Star className="w-4 h-4 fill-current" />

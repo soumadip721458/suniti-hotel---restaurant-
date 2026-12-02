@@ -83,10 +83,10 @@ export function BottomCheckoutBar({
       )}
 
       {/* Fixed Deep Royal Plum Checkout Bar */}
-      <div className="bg-[#2A054A] dark:bg-[#190B24] border-t border-[#F59E0B]/35 text-[#FFFDF7]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+      <div className="bg-[#2A054A] dark:bg-[#190B24] border-t border-[#F59E0B]/35 text-[#FFFDF7] pb-[env(safe-area-inset-bottom)]">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
           {/* Left: Payable Total & Breakdown */}
-          <div className="min-w-0 flex items-center gap-3">
+          <div className="min-w-0 flex items-center gap-2.5 sm:gap-3">
             <div className="hidden sm:flex w-10 h-10 rounded-xl bg-white/10 border border-[#F59E0B]/40 items-center justify-center shrink-0">
               {isDineIn ? (
                 <UtensilsCrossed className="w-5 h-5 text-[#FBBF24]" />
@@ -96,11 +96,11 @@ export function BottomCheckoutBar({
             </div>
 
             <div className="min-w-0">
-              <div className="flex items-baseline gap-2 flex-wrap">
-                <span className="text-xl sm:text-2xl font-extrabold text-white tabular-nums leading-none">
+              <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+                <span className="text-lg sm:text-2xl font-extrabold text-white tabular-nums leading-none">
                   {formatCurrency(pricing.finalTotal, lang)}
                 </span>
-                <span className="text-xs text-[#E9D5FF] tabular-nums whitespace-nowrap">
+                <span className="text-[11px] sm:text-xs text-[#E9D5FF] tabular-nums truncate max-w-[165px] sm:max-w-none">
                   {pricing.itemCount > 0
                     ? isBn
                       ? `${formatDigits(pricing.itemCount, 'bn')}টি আইটেম • ${
@@ -108,7 +108,7 @@ export function BottomCheckoutBar({
                         }${
                           pricing.serviceChargeEnabled &&
                           pricing.serviceChargeAmount > 0
-                            ? ` (+${formatCurrency(pricing.serviceChargeAmount, 'bn')} চার্জ)`
+                            ? ` (+${formatCurrency(pricing.serviceChargeAmount, 'bn')})`
                             : ''
                         }`
                       : `${pricing.itemCount} ${
@@ -116,7 +116,7 @@ export function BottomCheckoutBar({
                         } • ${isDineIn ? 'Dine-In' : 'Free Delivery'}${
                           pricing.serviceChargeEnabled &&
                           pricing.serviceChargeAmount > 0
-                            ? ` (+${formatCurrency(pricing.serviceChargeAmount, 'en')} GST/Pkg)`
+                            ? ` (+${formatCurrency(pricing.serviceChargeAmount, 'en')})`
                             : ''
                         }`
                     : isBn
@@ -126,7 +126,7 @@ export function BottomCheckoutBar({
               </div>
 
               {pricing.totalSavings > 0 ? (
-                <p className="text-xs font-semibold text-[#FBBF24] truncate mt-0.5 tabular-nums">
+                <p className="text-[11px] sm:text-xs font-semibold text-[#FBBF24] truncate mt-0.5 tabular-nums">
                   {isBn
                     ? `মোট সাশ্রয়: ${formatCurrency(pricing.totalSavings, 'bn')}${
                         pricing.spinRewardActive ? ' • স্পিন অফার যুক্ত!' : ''
@@ -136,7 +136,7 @@ export function BottomCheckoutBar({
                       }`}
                 </p>
               ) : (
-                <p className="text-xs text-[#C4B3D1] truncate mt-0.5">
+                <p className="text-[11px] sm:text-xs text-[#C4B3D1] truncate mt-0.5">
                   {isDineIn
                     ? isBn
                       ? 'হোটেলে বসে অর্ডার • সরাসরি রান্নাঘরে KOT'
@@ -153,13 +153,13 @@ export function BottomCheckoutBar({
           <button
             type="button"
             onClick={onCheckoutClick}
-            className="min-h-[46px] px-5 sm:px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#F59E0B] hover:from-[#C2410C] hover:to-[#D97706] active:scale-[0.98] text-white font-extrabold text-sm sm:text-base shadow-[0_6px_20px_-4px_rgba(234,88,12,0.6)] flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer"
+            className="min-h-[44px] sm:min-h-[46px] px-3.5 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#F59E0B] hover:from-[#C2410C] hover:to-[#D97706] active:scale-[0.97] text-white font-extrabold text-xs sm:text-base shadow-[0_6px_20px_-4px_rgba(234,88,12,0.6)] flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24] focus-visible:ring-offset-2 focus-visible:ring-offset-[#2A054A]"
           >
             <span>
               {isDineIn
                 ? isBn
                   ? 'টেবিল অর্ডার করুন'
-                  : 'Place Table Order'
+                  : 'Table Order'
                 : isBn
                 ? 'অর্ডার করুন'
                 : 'Order Now'}

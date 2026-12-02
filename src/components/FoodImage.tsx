@@ -25,9 +25,9 @@ export function FoodImage({
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#2a2433] via-[#1d1e2c] to-[#3b151e] text-white/90 p-4 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#3B0764] via-[#4C1D95] to-[#24043D] text-[#FFFDF7]/90 p-4 text-center ${className}`}
       >
-        <UtensilsCrossed className="w-8 h-8 text-[#ff9f1c] mb-2 opacity-90" />
+        <UtensilsCrossed className="w-8 h-8 text-[#FBBF24] mb-2 opacity-90" />
         <span className="text-xs font-medium leading-snug line-clamp-2">
           {fallbackLabel || alt}
         </span>

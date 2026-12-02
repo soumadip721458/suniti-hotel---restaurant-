@@ -8,6 +8,7 @@ import { DeliveryCheckoutSection } from './components/DeliveryCheckoutSection';
 import { DeveloperControlModal } from './components/DeveloperControlModal';
 import { HeroHeader } from './components/HeroHeader';
 import { MenuSection } from './components/MenuSection';
+import { NotFoundPage } from './components/NotFoundPage';
 import { RepeatOrderCard } from './components/RepeatOrderCard';
 import { ReviewsSection } from './components/ReviewsSection';
 import {
@@ -106,7 +107,19 @@ function readTableParamFromUrl(): string {
   }
 }
 
+function isUnknownAppPath(): boolean {
+  try {
+    const normalized = window.location.pathname.replace(/\/+$/, '') || '/';
+    return normalized !== '/' && normalized !== '/index.html';
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
+  const [isNotFoundRoute, setIsNotFoundRoute] = useState<boolean>(() =>
+    isUnknownAppPath()
+  );
   const [lang, setLang] = useState<Language>(() => loadLanguage());
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => loadDarkMode());
   const [shop, setShop] = useState<ShopConfig>(() => loadShopConfig());
@@ -743,10 +756,15 @@ export default function App() {
             '✅ ক্লাউডে সেভ হয়েছে — সব ফোনে আপডেট হয়েছে!'
         );
       } else if (result.reason === 'not_configured') {
-        notify('স্থানীয়ভাবে সেভ হয়েছে (Firebase কনফিগার করা নেই)');
+        notify('স্থানীয়ভাবে সেভ হয়েছে (ক্লাউড সংযোগ সক্রিয় নেই)');
+      } else if (result.reason === 'permission_denied') {
+        notify(
+          '⚠️ ক্লাউড সেভ অনুমতি পাওয়া যায়নি — লোকাল সেভ আছে, আবার চেষ্টা করুন'
+        );
       } else {
-        const detail = result.errorMessage || result.reason || 'Unknown error';
-        notify(`⚠️ ক্লাউড সেভ ব্যর্থ: ${detail}`);
+        notify(
+          '⚠️ ক্লাউড সিঙ্ক সাময়িকভাবে ব্যর্থ — লোকাল স্টোরেজে সেভ আছে'
+        );
       }
     },
     [notify]
@@ -1532,6 +1550,31 @@ export default function App() {
       : `Hello ${devName}! I saw the digital menu & WhatsApp ordering app for "${shopCopy.name}". I want to build a similar app for my shop. Please share details.`;
     return `https://wa.me/${devPhone}?text=${encodeURIComponent(text)}`;
   }, [developerControl, isBn, shop.name, shopCopy.name]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setIsNotFoundRoute(isUnknownAppPath());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  if (isNotFoundRoute) {
+    return (
+      <NotFoundPage
+        lang={lang}
+        shopName={shopCopy.name}
+        onGoHome={() => {
+          try {
+            window.history.replaceState(null, '', '/');
+          } catch {
+            // Ignore history API restrictions
+          }
+          setIsNotFoundRoute(false);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#FFFDF7] dark:bg-[#120B18] text-[#271033] dark:text-[#FEF9F0] pb-40 transition-colors duration-200">

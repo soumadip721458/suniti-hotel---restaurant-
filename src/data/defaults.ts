@@ -140,7 +140,7 @@ export function mergeUndefinedDefaults<T extends object>(
 }
 
 export const LOCAL_SEO_CONFIG = {
-  siteUrl: 'https://suniti-hotel-restaurant.vercel.app',
+  siteUrl: 'https://sunitihotel.vercel.app',
   streetAddress: 'Bazar More, Main Road',
   addressLocality: 'Bazar More',
   addressRegion: 'West Bengal',

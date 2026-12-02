@@ -186,7 +186,7 @@ export function MenuSection({
               type="button"
               aria-pressed={dietFilter === 'all'}
               onClick={() => onDietFilterChange('all')}
-              className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer inline-flex items-center gap-1.5 border ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 active:scale-[0.97] transition-all duration-200 cursor-pointer inline-flex items-center gap-1.5 border ${
                 dietFilter === 'all'
                   ? 'bg-gradient-to-r from-[#3B0764] to-[#6B21A8] text-[#FFFDF7] border-[#F59E0B]/55 shadow-xs'
                   : 'bg-white dark:bg-[#1C1226] text-[#271033] dark:text-[#F3E8FF] border-[#FDE68A] dark:border-purple-300/20 hover:border-[#6B21A8]/50'
@@ -210,7 +210,7 @@ export function MenuSection({
               onClick={() =>
                 onDietFilterChange(dietFilter === 'veg' ? 'all' : 'veg')
               }
-              className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer inline-flex items-center gap-1.5 border ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 active:scale-[0.97] transition-all duration-200 cursor-pointer inline-flex items-center gap-1.5 border ${
                 dietFilter === 'veg'
                   ? 'bg-[#047857] text-white border-[#047857] shadow-xs'
                   : 'bg-white dark:bg-[#1C1226] text-[#065F46] dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-500/35 hover:bg-emerald-50 dark:hover:bg-emerald-950/50'
@@ -235,7 +235,7 @@ export function MenuSection({
               onClick={() =>
                 onDietFilterChange(dietFilter === 'non-veg' ? 'all' : 'non-veg')
               }
-              className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer inline-flex items-center gap-1.5 border ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 active:scale-[0.97] transition-all duration-200 cursor-pointer inline-flex items-center gap-1.5 border ${
                 dietFilter === 'non-veg'
                   ? 'bg-[#b91c1c] text-white border-[#b91c1c] shadow-xs'
                   : 'bg-white dark:bg-[#1C1226] text-[#991b1b] dark:text-red-300 border-red-600/25 dark:border-red-500/35 hover:bg-red-50 dark:hover:bg-red-950/40'
@@ -266,7 +266,7 @@ export function MenuSection({
               type="button"
               aria-selected={activeCategory === 'all'}
               onClick={() => onCategoryChange('all')}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer flex items-center gap-1.5 border ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 active:scale-[0.97] transition-all duration-200 cursor-pointer flex items-center gap-1.5 border ${
                 activeCategory === 'all'
                   ? 'bg-gradient-to-r from-[#3B0764] to-[#6B21A8] text-[#FFFDF7] border-[#F59E0B]/60 shadow-[0_4px_14px_-4px_rgba(107,33,168,0.45)]'
                   : 'bg-white dark:bg-[#1C1226] text-[#271033] dark:text-[#F3E8FF] border-[#FDE68A] dark:border-purple-300/15 hover:border-[#F59E0B]'
@@ -300,7 +300,7 @@ export function MenuSection({
                   type="button"
                   aria-selected={isActive}
                   onClick={() => onCategoryChange(tab.id)}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer flex items-center gap-1.5 border ${
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 active:scale-[0.97] transition-all duration-200 cursor-pointer flex items-center gap-1.5 border ${
                     isActive
                       ? 'bg-gradient-to-r from-[#3B0764] to-[#6B21A8] text-[#FFFDF7] border-[#F59E0B]/60 shadow-[0_4px_14px_-4px_rgba(107,33,168,0.45)]'
                       : 'bg-white dark:bg-[#1C1226] text-[#271033] dark:text-[#F3E8FF] border-[#FDE68A] dark:border-purple-300/15 hover:border-[#F59E0B]'
@@ -538,7 +538,7 @@ export function MenuSection({
                                 ? `${dishCopy.name} কমান`
                                 : `Decrease ${dishCopy.name}`
                             }
-                            className="w-9.5 h-10 flex items-center justify-center text-white hover:bg-black/15 active:scale-85 transition-all cursor-pointer"
+                            className="w-9 h-10 flex items-center justify-center text-white hover:bg-black/15 active:scale-90 transition-all cursor-pointer"
                           >
                             <Minus className="w-4 h-4" />
                           </button>
@@ -558,7 +558,7 @@ export function MenuSection({
                                 ? `${dishCopy.name} বাড়ান`
                                 : `Increase ${dishCopy.name}`
                             }
-                            className="w-9.5 h-10 flex items-center justify-center text-white hover:bg-black/15 active:scale-85 transition-all cursor-pointer"
+                            className="w-9 h-10 flex items-center justify-center text-white hover:bg-black/15 active:scale-90 transition-all cursor-pointer"
                           >
                             <Plus className="w-4 h-4" />
                           </button>

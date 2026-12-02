@@ -140,7 +140,7 @@ export function LiveOrdersTab({
 
         {ordersError && (
           <div className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-800">
-            ⚠️ ক্লাউড অর্ডার লোড করতে সমস্যা হয়েছে ({ordersError})।
+            ⚠️ ক্লাউড অর্ডার লোড করতে সাময়িক সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।
           </div>
         )}
 
